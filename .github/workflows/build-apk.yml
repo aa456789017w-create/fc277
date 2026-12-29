@@ -1,0 +1,40 @@
+name: Build FC277 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: unzip -q "O7FC_Android_Project (4).zip" -d O7FC_Android_Project
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Build FC277 APK
+        working-directory: O7FC_Android_Project
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload FC277 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FC277-debug-apk
+          path: O7FC_Android_Project/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
